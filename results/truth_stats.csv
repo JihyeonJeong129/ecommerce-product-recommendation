@@ -1,0 +1,5 @@
+﻿split,truth_rule,n_users,n_pairs,n_users_with_train_purchase,new_item_pair_share
+val,all,13302,144334,7793,0.0050092147380381615
+val,no_repurchase,13154,135806,7645,0.005323770672871596
+test,all,9717,107437,6083,0.03316362147118777
+test,no_repurchase,9578,100474,5944,0.03546191054402134

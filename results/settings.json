@@ -1,0 +1,367 @@
+{
+  "EXP_CONFIG": {
+    "result_dir": "/home/fosyl/DataMining/DM-Project/dm_rec_results",
+    "ks": [
+      5,
+      10,
+      20
+    ],
+    "select_metric": "NDCG@20",
+    "primary_truth": "no_repurchase",
+    "run_tuning": true,
+    "run_test": true,
+    "run_cooc_extension": true,
+    "run_cluster_item_cf": true,
+    "reuse_cache": true,
+    "cache_version": 1,
+    "max_item_matrix_gb": 30.0,
+    "max_extra_fallback": 0.2,
+    "signals": {
+      "buy": {
+        "view": 0,
+        "cart": 0,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "buy_cart": {
+        "view": 0,
+        "cart": 3,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "view_cart_buy": {
+        "view": 1,
+        "cart": 3,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "all": {
+        "view": 1,
+        "cart": 3,
+        "remove_from_cart": -3,
+        "purchase": 5
+      }
+    },
+    "item_cf_base": {
+      "similarity": "cosine",
+      "top_n_neighbors": 50,
+      "score_agg": "sum"
+    },
+    "item_cf_search": [
+      [
+        "similarity",
+        [
+          "cosine",
+          "jaccard",
+          "centered_cosine"
+        ]
+      ],
+      [
+        "top_n_neighbors",
+        [
+          20,
+          50,
+          100,
+          200
+        ]
+      ],
+      [
+        "score_agg",
+        [
+          "sum",
+          "max"
+        ]
+      ]
+    ],
+    "mf_base": {
+      "n_factors": 32,
+      "reg_factor": 0.05,
+      "neg_ratio": 3,
+      "epochs": 6
+    },
+    "mf_search": [
+      [
+        "reg_factor",
+        [
+          0.05,
+          0.1,
+          0.2
+        ]
+      ],
+      [
+        "n_factors",
+        [
+          16,
+          32,
+          64
+        ]
+      ],
+      [
+        "neg_ratio",
+        [
+          1,
+          3,
+          5
+        ]
+      ]
+    ],
+    "cluster_k_base": 10,
+    "cluster_k_search": [
+      5,
+      10,
+      20,
+      30
+    ],
+    "cluster_k_for_cf": 10,
+    "cluster_seed": 42
+  },
+  "data_fingerprint": {
+    "n_train": 11627645,
+    "train_user_sum": 5928481832664031,
+    "train_item_sum": 63628715542379,
+    "train_events": {
+      "view": 5666264,
+      "cart": 3405491,
+      "remove_from_cart": 1775327,
+      "purchase": 780563
+    },
+    "n_targets": 19644,
+    "target_sum": 9662927608771,
+    "top_k": 20,
+    "cache_version": 1
+  },
+  "selected": {
+    "popularity__buy": {
+      "rule": "train purchase count"
+    },
+    "cooccurrence__buy": {
+      "event_scores": {
+        "view": 0,
+        "cart": 0,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "score_agg": "sum"
+    },
+    "cooccurrence__buy_cart": {
+      "event_scores": {
+        "view": 0,
+        "cart": 3,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "score_agg": "sum"
+    },
+    "cooccurrence__view_cart_buy": {
+      "event_scores": {
+        "view": 1,
+        "cart": 3,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "score_agg": "sum"
+    },
+    "cooccurrence__all": {
+      "event_scores": {
+        "view": 1,
+        "cart": 3,
+        "remove_from_cart": -3,
+        "purchase": 5
+      },
+      "score_agg": "sum"
+    },
+    "cluster_popularity__buy": {
+      "n_clusters": 10,
+      "seed": 42
+    },
+    "item_cf__buy": {
+      "event_scores": {
+        "view": 0,
+        "cart": 0,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "similarity": "jaccard",
+      "top_n_neighbors": 20,
+      "score_agg": "sum"
+    },
+    "item_cf__buy_cart": {
+      "event_scores": {
+        "view": 0,
+        "cart": 3,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "similarity": "jaccard",
+      "top_n_neighbors": 20,
+      "score_agg": "sum"
+    },
+    "item_cf__view_cart_buy": {
+      "event_scores": {
+        "view": 1,
+        "cart": 3,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "similarity": "jaccard",
+      "top_n_neighbors": 20,
+      "score_agg": "sum"
+    },
+    "item_cf__all": {
+      "event_scores": {
+        "view": 1,
+        "cart": 3,
+        "remove_from_cart": -3,
+        "purchase": 5
+      },
+      "similarity": "jaccard",
+      "top_n_neighbors": 20,
+      "score_agg": "max"
+    },
+    "mf__buy": {
+      "event_scores": {
+        "view": 0,
+        "cart": 0,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "score_agg": "sum",
+      "target": "log1p",
+      "n_factors": 64,
+      "reg_factor": 0.1,
+      "reg_bias": 0.01,
+      "neg_ratio": 5,
+      "lr": 0.2,
+      "epochs": 6,
+      "batch_size": 20000,
+      "init_std": 0.1,
+      "seed": 42,
+      "top_k": 20,
+      "user_chunk_size": 1000
+    },
+    "mf__buy_cart": {
+      "event_scores": {
+        "view": 0,
+        "cart": 3,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "score_agg": "sum",
+      "target": "log1p",
+      "n_factors": 64,
+      "reg_factor": 0.05,
+      "reg_bias": 0.01,
+      "neg_ratio": 5,
+      "lr": 0.2,
+      "epochs": 6,
+      "batch_size": 20000,
+      "init_std": 0.1,
+      "seed": 42,
+      "top_k": 20,
+      "user_chunk_size": 1000
+    },
+    "mf__view_cart_buy": {
+      "event_scores": {
+        "view": 1,
+        "cart": 3,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "score_agg": "sum",
+      "target": "log1p",
+      "n_factors": 64,
+      "reg_factor": 0.05,
+      "reg_bias": 0.01,
+      "neg_ratio": 3,
+      "lr": 0.2,
+      "epochs": 6,
+      "batch_size": 20000,
+      "init_std": 0.1,
+      "seed": 42,
+      "top_k": 20,
+      "user_chunk_size": 1000
+    },
+    "mf__all": {
+      "event_scores": {
+        "view": 1,
+        "cart": 3,
+        "remove_from_cart": -3,
+        "purchase": 5
+      },
+      "score_agg": "sum",
+      "target": "log1p",
+      "n_factors": 64,
+      "reg_factor": 0.05,
+      "reg_bias": 0.01,
+      "neg_ratio": 5,
+      "lr": 0.2,
+      "epochs": 6,
+      "batch_size": 20000,
+      "init_std": 0.1,
+      "seed": 42,
+      "top_k": 20,
+      "user_chunk_size": 1000
+    },
+    "cluster_item_cf__buy": {
+      "event_scores": {
+        "view": 0,
+        "cart": 0,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "similarity": "jaccard",
+      "top_n_neighbors": 20,
+      "score_agg": "sum",
+      "n_clusters": 10,
+      "seed": 42
+    },
+    "cluster_item_cf__buy_cart": {
+      "event_scores": {
+        "view": 0,
+        "cart": 3,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "similarity": "jaccard",
+      "top_n_neighbors": 20,
+      "score_agg": "sum",
+      "n_clusters": 10,
+      "seed": 42
+    },
+    "cluster_item_cf__view_cart_buy": {
+      "event_scores": {
+        "view": 1,
+        "cart": 3,
+        "remove_from_cart": 0,
+        "purchase": 5
+      },
+      "similarity": "jaccard",
+      "top_n_neighbors": 20,
+      "score_agg": "sum",
+      "n_clusters": 10,
+      "seed": 42
+    },
+    "cluster_item_cf__all": {
+      "event_scores": {
+        "view": 1,
+        "cart": 3,
+        "remove_from_cart": -3,
+        "purchase": 5
+      },
+      "similarity": "jaccard",
+      "top_n_neighbors": 20,
+      "score_agg": "max",
+      "n_clusters": 10,
+      "seed": 42
+    }
+  },
+  "track1_1_signal_per_model": {
+    "popularity": "buy",
+    "cooccurrence": "buy",
+    "cluster_popularity": "buy",
+    "item_cf": "buy_cart",
+    "mf": "buy",
+    "cluster_item_cf": "buy_cart"
+  },
+  "n_failures": 0
+}

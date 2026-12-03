@@ -1,0 +1,13 @@
+# 원본 CSV 파일은 저장소에 포함하지 않는다 (README의 "데이터" 절 참고)
+data/*
+!data/README.md
+
+# 다시 만들 수 있는 대용량 실험 산출물
+results/cache/
+results/final_recs/
+results/failures.csv
+
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store

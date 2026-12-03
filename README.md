@@ -2,7 +2,7 @@
 
 SCE331 데이터마이닝 팀 프로젝트 (G13)
 
-화장품 온라인 상점의 사용자 행동 로그(조회, 장바구니 담기, 장바구니 제거, 구매)로 **다음 달에 구매할 제품**을 추천한다. 2019년 10~12월을 Train, 2020년 1월을 Val, 2020년 2월을 Test로 나누고, 세 가지 수업 알고리즘(Item-based CF, 편향을 포함한 정규화 MF, k-means)을 두 기준선(인기순, Item co-occurrence)과 비교한다.
+화장품 온라인 상점의 **2019년 10~12월 행동 로그**(조회, 장바구니 담기, 장바구니 제거, 구매)로 사용자별 추천 목록을 만든다. 2020년 1월 구매로 설정을 선택하고, 같은 학습 이력으로 만든 추천 목록을 2월 구매로 최종 평가한다. 세 가지 수업 알고리즘(Item-based CF, 편향을 포함한 정규화 MF, k-means)을 두 기준선(인기순, Item co-occurrence)과 비교한다.
 
 | 연구 질문 | 비교 |
 |---|---|
@@ -84,11 +84,13 @@ SCE331 데이터마이닝 팀 프로젝트 (G13)
 
 ## 환경
 
-보고서 결과는 Linux(CPU 8코어, RAM 30GB) 서버에서 Python 3.11.15로 만들었다. GPU는 쓰지 않는다.
+재현 검증 환경은 Linux x86-64, 8 vCPU, RAM 32 GiB, Python 3.11.15이며 모든 연산은 CPU에서 수행했다. 저장소 루트에서 Python 버전을 확인한 뒤 가상환경을 만든다.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+python --version  # 재현 검증에 사용한 버전은 3.11.15
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
 ## 데이터
@@ -103,7 +105,7 @@ pip install -r requirements.txt
 python scripts/download_data.py --extract
 ```
 
-`download_data.py`는 REES46가 공개한 월별 원본(`https://data.rees46.com/datasets/cosmetics`)을 받는다. 이렇게 받은 CSV 5개는 Kaggle `archive.zip` 안의 파일과 바이트 단위로 같음을 확인했다. Kaggle의 `archive.zip`을 쓸 때는 압축을 풀어 같은 폴더에 두거나 `--data-dir archive.zip`으로 zip을 직접 넘긴다.
+`download_data.py`는 REES46가 공개한 월별 원본(`https://data.rees46.com/datasets/cosmetics`)을 받는다. 재현 검증에서 월별 압축을 풀어 얻은 CSV 5개의 SHA-256은 Kaggle `archive.zip` 안의 각 CSV와 일치했다. Kaggle ZIP을 사용할 때는 아래 `describe_data.py`와 `run_experiments.py` 두 명령에 각각 `--data-dir /path/to/archive.zip`을 붙인다. 
 
 ## 실행 방법
 
@@ -115,8 +117,8 @@ python scripts/run_experiments.py    # 전체 실험 → results/*.csv, settings
 python scripts/make_figures.py       # 보고서 그림 → figures/*.png
 ```
 
-- 데이터가 다른 곳에 있으면 `--data-dir 경로`, 결과를 다른 곳에 저장하려면 `--result-dir 경로`를 붙인다.
-- `run_experiments.py`는 69개 설정을 실행하며 약 2시간이 걸린다. 각 설정의 추천 결과를 `results/cache/`에 저장하므로 중간에 멈춰도 다시 실행하면 이어서 진행한다. 처음부터 다시 계산하려면 `--no-cache`를 붙인다.
+- 저장된 결과와 새 결과를 따로 두려면 앞의 두 명령에 같은 `--result-dir 경로`를 붙인다. 그림 생성 시 그 경로를 `--result-dir`로 읽고, 새 그림을 저장할 폴더는 `--out-dir`로 지정한다.
+- 새로 복제한 저장소에서 `run_experiments.py`는 69개 설정을 모두 계산한다. 같은 결과 폴더에서 다시 실행하면 완료된 설정의 추천 목록을 `cache/`에서 읽는다. 기존 캐시가 있어도 모든 설정을 다시 계산하려면 `python scripts/run_experiments.py --no-cache`를 실행한다.
 - 그림의 한글 글꼴은 Malgun Gothic → NanumGothic → Noto Sans CJK KR → AppleGothic 순서로 찾는다. 다른 글꼴은 `--font "글꼴 이름"`으로 지정한다. 저장소의 `figures/`는 Linux에서 나눔고딕(NanumGothic, SIL OFL)으로 만들었다. 나눔고딕은 `~/.local/share/fonts/`에 TTF를 넣고 `~/.cache/matplotlib/fontlist-*.json`을 지우면 인식된다.
 
 ## 방법 요약
@@ -138,7 +140,7 @@ python scripts/make_figures.py       # 보고서 그림 → figures/*.png
 | 알고리즘 2 | Matrix Factorization | `models/mf.py` | r̂ = μ + b_u + b_i + p_u·q_i, L2 정규화, negative sampling, 미니배치 SGD |
 | 알고리즘 3 | k-means 클러스터링 | `models/clustering.py` | 카테고리 구매 비율로 MiniBatchKMeans 군집 → 군집별 인기순, 군집별 Item CF |
 
-모든 모델이 같은 사용자×제품 점수 표(`common.py`)를 입력으로 쓰고, Train에서 이미 구매한 제품은 추천하지 않으며, 추천이 K개보다 적으면 인기순으로 채운다(`from_fallback=True`).
+Co-occurrence, Item-based CF, MF는 `common.py`에서 만든 사용자×제품 점수 표를 사용한다. 인기순은 구매 횟수를, k-means는 사용자별 카테고리 구매 비율을 사용한다. MF 학습에서는 관측 쌍에서 사용자를 뽑고 학습 카탈로그 전체에서 제품을 균등 추출해 목표값 0인 음성 표본을 만든다. 이때 이미 관측한 사용자·제품 쌍도 뽑힐 수 있다. 모든 모델은 Train에서 이미 구매한 제품을 추천 후보에서 제외하고, 추천이 K개보다 적으면 인기순으로 채운다(`from_fallback=True`).
 
 ### 실험 설계와 평가 (`src/dmrec/experiment.py`, `src/dmrec/evaluation.py`)
 
